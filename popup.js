@@ -147,21 +147,47 @@ $("#rule-form").addEventListener("submit", async (event) => {
   if (!pattern || !Number.isFinite(minutes) || minutes < 1) return;
 
   showPermissionStatus();
-  if (!(await requestSitePermission(pattern))) {
-    showPermissionStatus(`${pattern}에서 타이머와 폭격 효과를 실행하려면 사이트 접근 권한이 필요합니다.`);
-    return;
-  }
-
   const state = await loadState();
   const existing = state[RULES_KEY].find((rule) => rule.pattern === pattern);
   if (existing) {
     existing.limitSeconds = Math.round(minutes * 60);
-    existing.enabled = true;
+    existing.enabled = false;
+    existing.pendingPermission = true;
     delete state[BLOCKED_KEY][usageKey(existing.id)];
   } else {
-    state[RULES_KEY].push({ id: crypto.randomUUID(), pattern, limitSeconds: Math.round(minutes * 60), enabled: true });
+    state[RULES_KEY].push({
+      id: crypto.randomUUID(),
+      pattern,
+      limitSeconds: Math.round(minutes * 60),
+      enabled: false,
+      pendingPermission: true
+    });
   }
   await chrome.storage.local.set({ [RULES_KEY]: state[RULES_KEY], [BLOCKED_KEY]: state[BLOCKED_KEY] });
+
+  // Chrome may close the extension popup while showing the optional permission
+  // prompt. Persist the requested rule first; the background service worker
+  // activates it from chrome.permissions.onAdded even if this page is destroyed.
+  if (!(await requestSitePermission(pattern))) {
+    const latest = await loadState();
+    const pending = latest[RULES_KEY].find((rule) => rule.pattern === pattern && rule.pendingPermission);
+    if (pending) {
+      pending.pendingPermission = false;
+      pending.enabled = false;
+      await chrome.storage.local.set({ [RULES_KEY]: latest[RULES_KEY] });
+    }
+    showPermissionStatus(`${pattern}에서 타이머와 폭격 효과를 실행하려면 사이트 접근 권한이 필요합니다.`);
+    render();
+    return;
+  }
+
+  const latest = await loadState();
+  const saved = latest[RULES_KEY].find((rule) => rule.pattern === pattern);
+  if (saved) {
+    saved.enabled = true;
+    delete saved.pendingPermission;
+    await chrome.storage.local.set({ [RULES_KEY]: latest[RULES_KEY] });
+  }
   await syncAuthorizedSites();
   await ensureCurrentTabIsRunning();
   $("#site").value = pattern;

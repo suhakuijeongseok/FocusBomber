@@ -39,6 +39,22 @@ function queueContentScriptSync() {
   return syncingContentScripts;
 }
 
+async function activatePendingRules() {
+  const { [RULES_KEY]: rules = [] } = await chrome.storage.local.get({ [RULES_KEY]: [] });
+  let changed = false;
+
+  for (const rule of rules) {
+    if (!rule.pendingPermission) continue;
+    if (!(await chrome.permissions.contains({ origins: permissionOrigins(rule.pattern) }))) continue;
+    rule.enabled = true;
+    delete rule.pendingPermission;
+    changed = true;
+  }
+
+  if (changed) await chrome.storage.local.set({ [RULES_KEY]: rules });
+  await queueContentScriptSync();
+}
+
 async function ensureOffscreenDocument() {
   if (await chrome.offscreen.hasDocument()) return;
   if (!creatingOffscreen) {
@@ -76,6 +92,7 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 
 chrome.runtime.onInstalled.addListener(() => queueContentScriptSync().catch(() => {}));
 chrome.runtime.onStartup.addListener(() => queueContentScriptSync().catch(() => {}));
+chrome.permissions.onAdded.addListener(() => activatePendingRules().catch(() => {}));
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes[RULES_KEY]) queueContentScriptSync().catch(() => {});
 });
