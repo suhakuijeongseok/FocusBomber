@@ -1,6 +1,7 @@
 const RULES_KEY = "focusBomberRules";
 const USAGE_KEY = "focusBomberUsage";
 const BLOCKED_KEY = "focusBomberBlocked";
+let editingRuleId = null;
 
 const $ = (selector) => document.querySelector(selector);
 const today = () => {
@@ -55,6 +56,11 @@ function formatTime(seconds) {
   return `${minutes}분 ${String(rest).padStart(2, "0")}초`;
 }
 
+function formatLimit(rule, used) {
+  if (rule.limitSeconds === 0) return "항상 차단 · 클릭하여 변경";
+  return `${formatTime(used)} / ${formatTime(rule.limitSeconds)} · 클릭하여 변경`;
+}
+
 async function loadState() {
   return chrome.storage.local.get({ [RULES_KEY]: [], [USAGE_KEY]: {}, [BLOCKED_KEY]: {} });
 }
@@ -91,7 +97,15 @@ async function render() {
     const item = $("#rule-template").content.firstElementChild.cloneNode(true);
     const used = state[USAGE_KEY][usageKey(rule.id)] || 0;
     item.querySelector(".hostname").textContent = rule.pattern;
-    item.querySelector(".usage").textContent = `${formatTime(used)} / ${formatTime(rule.limitSeconds)}`;
+    item.querySelector(".usage").textContent = formatLimit(rule, used);
+    item.querySelector(".rule-main").addEventListener("click", () => {
+      editingRuleId = rule.id;
+      $("#site").value = rule.pattern;
+      $("#minutes").value = rule.limitSeconds / 60;
+      $("#rule-form .primary").textContent = "제한시간 변경";
+      $("#minutes").focus();
+      $("#minutes").select();
+    });
     const enabled = item.querySelector(".enabled");
     enabled.checked = rule.enabled;
     enabled.addEventListener("change", async () => {
@@ -144,11 +158,22 @@ $("#rule-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const pattern = normalizeSite($("#site").value);
   const minutes = Number($("#minutes").value);
-  if (!pattern || !Number.isFinite(minutes) || minutes < 1) return;
+  if (!pattern || !Number.isFinite(minutes) || minutes < 0 || minutes > 1440) return;
 
   showPermissionStatus();
   const state = await loadState();
   const existing = state[RULES_KEY].find((rule) => rule.pattern === pattern);
+  if (existing && existing.id === editingRuleId) {
+    existing.limitSeconds = Math.round(minutes * 60);
+    delete state[BLOCKED_KEY][usageKey(existing.id)];
+    await chrome.storage.local.set({ [RULES_KEY]: state[RULES_KEY], [BLOCKED_KEY]: state[BLOCKED_KEY] });
+    await syncAuthorizedSites();
+    if (existing.enabled) await ensureCurrentTabIsRunning();
+    editingRuleId = null;
+    $("#rule-form .primary").textContent = "폭격 제한 설정";
+    render();
+    return;
+  }
   if (existing) {
     existing.limitSeconds = Math.round(minutes * 60);
     existing.enabled = false;
@@ -191,6 +216,8 @@ $("#rule-form").addEventListener("submit", async (event) => {
   await syncAuthorizedSites();
   await ensureCurrentTabIsRunning();
   $("#site").value = pattern;
+  editingRuleId = null;
+  $("#rule-form .primary").textContent = "폭격 제한 설정";
   render();
 });
 

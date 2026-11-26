@@ -14,6 +14,7 @@ input { width: 100%; border: 1px solid #4a3e32; border-radius: 9px; outline: 0; 
 input:focus { border-color: #ffb000; box-shadow: 0 0 0 3px #ffb00022; }
 .time-row { display: flex; align-items: center; gap: 8px; }
 .time-row span { color:#8f857b; }
+.field-help { color:#9f9388; font-size:10px; font-weight:500; }
 button { border: 0; cursor: pointer; font: inherit; }
 .primary { padding: 11px; border-radius: 9px; font-weight: 900; color: #211607; background: #ffb000; }
 .primary:hover { background: #ffc038; }
@@ -26,7 +27,9 @@ h2 { font-size: 13px; }
 .rules { display: grid; gap: 7px; }
 .empty { padding: 22px; border: 1px dashed #3c332b; border-radius: 12px; color: #82786f; text-align: center; font-size: 12px; }
 .rule { display: grid; grid-template-columns: 1fr auto auto auto; gap: 8px; align-items: center; padding: 11px; border-radius: 11px; background:#211c18; }
-.rule-main { min-width: 0; display:grid; gap:3px; }
+.rule-main { min-width:0; display:grid; gap:3px; padding:0; color:inherit; background:transparent; text-align:left; }
+.rule-main:hover .hostname, .rule-main:focus-visible .hostname { color:#ffbd25; }
+.rule-main:focus-visible { border-radius:5px; outline:2px solid #ffb000; outline-offset:3px; }
 .hostname { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
 .usage { color:#8f857b; font-size:10px; }
 .delete { width:22px; height:22px; border-radius:7px; color:#9d9187; background:#332a23; font-size:17px; line-height:1; }

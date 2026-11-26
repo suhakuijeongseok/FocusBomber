@@ -21,9 +21,10 @@
         </label>
         <label>하루 제한시간
           <div class="time-row">
-            <input id="minutes" type="number" min="1" max="1440" value="30" required>
+            <input id="minutes" type="number" min="0" max="1440" value="30" required>
             <span>분</span>
           </div>
+          <small class="field-help">0분으로 설정하면 사이트를 항상 차단합니다.</small>
         </label>
         <button class="primary" type="submit">폭격 제한 설정</button>
         <p id="permission-status" class="permission-status" role="status" aria-live="polite"></p>
@@ -45,7 +46,7 @@
     </main>
     <template id="rule-template">
       <article class="rule">
-        <div class="rule-main"><strong class="hostname"></strong><span class="usage"></span></div>
+        <button class="rule-main" type="button" title="제한시간 변경"><strong class="hostname"></strong><span class="usage"></span></button>
         <button class="test" title="현재 탭에서 시험 폭격 후 탭 닫기">시험·닫기</button>
         <label class="switch"><input class="enabled" type="checkbox"><span></span></label>
         <button class="delete" title="삭제" aria-label="삭제">×</button>
