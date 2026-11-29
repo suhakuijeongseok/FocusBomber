@@ -9,9 +9,11 @@
   <body>
     <main>
       <header>
-        <div class="logo">✈</div>
+        <img class="logo" src="assets/icons/icon-48.png" alt="">
         <div><h1>Focus Bomber</h1><p>시간을 넘기면 페이지가 폭격됩니다.</p></div>
       </header>
+
+      <p class="warning" role="note">제한시간이 끝나면 페이지 요소가 사라지고 탭이 자동으로 닫힙니다. 저장하지 않은 입력 내용은 유실될 수 있습니다.</p>
 
       <form id="rule-form">
         <label>사이트 주소
@@ -19,21 +21,32 @@
         </label>
         <label>하루 제한시간
           <div class="time-row">
-            <input id="minutes" type="number" min="1" max="1440" value="30" required>
+            <input id="minutes" type="number" min="0" max="1440" value="30" required>
             <span>분</span>
           </div>
+          <small class="field-help">0분으로 설정하면 사이트를 항상 차단합니다.</small>
         </label>
         <button class="primary" type="submit">폭격 제한 설정</button>
+        <p id="permission-status" class="permission-status" role="status" aria-live="polite"></p>
       </form>
 
       <section>
         <div class="section-title"><h2>설정된 사이트</h2><button id="reset-all" class="text-button">오늘 기록 초기화</button></div>
         <div id="rules" class="rules"></div>
       </section>
+
+      <footer class="credits">
+        <strong>항공기 아트</strong>
+        <a href="http://prinzeugn.deviantart.com/" target="_blank" rel="noopener noreferrer">Mark Simpson (Prinz Eugn)</a>
+        <strong>효과음 출처</strong>
+        <a href="https://pixabay.com/sound-effects/film-special-effects-sound-effect-ww2-fighter-plane-takeoff-333260/" target="_blank" rel="noopener noreferrer">Aircraft — ScottishPerson / Pixabay</a>
+        <a href="https://pixabay.com/sound-effects/film-special-effects-explosion-sound-effect-425455/" target="_blank" rel="noopener noreferrer">Explosion — DRAGON-STUDIO / Pixabay</a>
+        <a href="https://pixabay.com/sound-effects/film-special-effects-loud-explosion-425457/" target="_blank" rel="noopener noreferrer">Loud Explosion — DRAGON-STUDIO / Pixabay</a>
+      </footer>
     </main>
     <template id="rule-template">
       <article class="rule">
-        <div class="rule-main"><strong class="hostname"></strong><span class="usage"></span></div>
+        <button class="rule-main" type="button" title="제한시간 변경"><strong class="hostname"></strong><span class="usage"></span></button>
         <button class="test" title="현재 탭에서 시험 폭격 후 탭 닫기">시험·닫기</button>
         <label class="switch"><input class="enabled" type="checkbox"><span></span></label>
         <button class="delete" title="삭제" aria-label="삭제">×</button>
