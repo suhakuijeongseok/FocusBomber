@@ -1,5 +1,6 @@
 #focus-bomber-hud { all:initial; position:fixed; z-index:2147483645; right:16px; bottom:16px; display:flex; align-items:center; gap:8px; padding:9px 12px; border:3px solid #2b2115; color:#fff4cf; background:#121418; box-shadow:4px 4px 0 #0008; font:800 12px/1 ui-monospace,Consolas,monospace; pointer-events:none; image-rendering:pixelated; }
 #focus-bomber-hud .fb-dot { width:8px; height:8px; background:#ffc52b; box-shadow:0 0 0 2px #7a4411; animation:fb-pulse .8s steps(2,end) infinite; }
+#focus-bomber-interaction-blocker { all:initial; position:fixed; z-index:2147483647; inset:0; display:block; cursor:not-allowed; pointer-events:auto; touch-action:none; user-select:none; }
 #focus-bomber-stage { all:initial; position:fixed; z-index:2147483646; inset:0; overflow:hidden; pointer-events:none; font-family:ui-monospace,Consolas,monospace; image-rendering:pixelated; }
 #focus-bomber-stage * { box-sizing:border-box; image-rendering:pixelated; }
 #focus-bomber-warning { position:absolute; top:22px; left:50%; transform:translateX(-50%); padding:9px 16px; border:4px solid #ffbd2e; color:#fff4d0; background:#16181d; box-shadow:6px 6px 0 #0008; font:900 15px/1 ui-monospace,Consolas,monospace; letter-spacing:.08em; text-shadow:2px 2px 0 #8e2518; animation:fb-warning .5s steps(2,end) infinite; }

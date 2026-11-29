@@ -18,6 +18,7 @@
   let tickCount = 0;
   let attacked = false;
   let attackQueued = false;
+  let interactionsLocked = false;
   let hud = null;
   const FORMATION = [
     { x: "0px", bottom: "0px", size: "190px", lane: 0 },
@@ -26,6 +27,31 @@
     { x: "-500px", bottom: "500px", size: "125px", lane: -.54 },
     { x: "500px", bottom: "-500px", size: "125px", lane: .54 }
   ];
+  const BLOCKED_INTERACTION_EVENTS = [
+    "click", "auxclick", "dblclick", "mousedown", "mouseup", "pointerdown", "pointerup",
+    "touchstart", "touchmove", "touchend", "wheel", "contextmenu", "keydown", "keyup",
+    "beforeinput", "submit", "dragstart", "drop"
+  ];
+
+  function blockInteraction(event) {
+    if (!interactionsLocked) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+
+  BLOCKED_INTERACTION_EVENTS.forEach((eventName) => {
+    addEventListener(eventName, blockInteraction, { capture: true, passive: false });
+  });
+
+  function lockInteractions() {
+    if (interactionsLocked) return;
+    interactionsLocked = true;
+    document.activeElement?.blur?.();
+    const blocker = document.createElement("div");
+    blocker.id = "focus-bomber-interaction-blocker";
+    blocker.setAttribute("aria-hidden", "true");
+    document.documentElement.append(blocker);
+  }
 
   async function initialize() {
     const state = await chrome.storage.local.get({ [RULES_KEY]: [], [USAGE_KEY]: {}, [BLOCKED_KEY]: {} });
@@ -147,6 +173,7 @@
 
   function queueAttack(delay = 0) {
     if (attacked || attackQueued) return;
+    lockInteractions();
     attackQueued = true;
     setTimeout(() => {
       attackQueued = false;
@@ -290,6 +317,7 @@
 
   function launchAttack() {
     if (attacked) return;
+    lockInteractions();
     attacked = true;
     restoreStaleAttackState();
     markBlocked();
