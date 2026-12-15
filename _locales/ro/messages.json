@@ -1,0 +1,71 @@
+{
+  "extensionName": { "message": "Focus Bomber" },
+  "extensionDescription": { "message": "Stabilește limite zilnice de timp sau accesări pentru site-uri și curăță pagina printr-o animație de raid aerian când limita este depășită." },
+  "popupTagline": { "message": "Depășești limita, iar pagina este bombardată." },
+  "popupWarning": { "message": "Când limita de timp sau accesări este depășită, elementele paginii dispar și fila se închide automat. Datele nesalvate se pot pierde." },
+  "siteAddress": { "message": "Adresa site-ului" },
+  "limitTypeLabel": { "message": "Tipul limitei" },
+  "timeLimit": { "message": "Limită de timp" },
+  "visitLimit": { "message": "Limită de accesări" },
+  "alwaysBlocked": { "message": "Blocat permanent" },
+  "dailyTimeLimit": { "message": "Limită zilnică de timp" },
+  "minutesUnit": { "message": "min" },
+  "timeLimitHelp": { "message": "Se contorizează doar timpul petrecut în fila activă." },
+  "saveRule": { "message": "Setează limita de bombardament" },
+  "configuredSites": { "message": "Site-uri configurate" },
+  "resetToday": { "message": "Resetează datele de azi" },
+  "aircraftArt": { "message": "Grafică avion" },
+  "soundSources": { "message": "Surse efecte sonore" },
+  "editLimitTitle": { "message": "Modifică limita" },
+  "testAndClose": { "message": "Testează și închide" },
+  "testAndCloseTitle": { "message": "Rulează un bombardament de test în fila curentă, apoi închide-o" },
+  "deleteRule": { "message": "Șterge" },
+  "durationMinutesSeconds": {
+    "message": "$MINUTES$ min $SECONDS$ sec",
+    "placeholders": { "minutes": { "content": "$1" }, "seconds": { "content": "$2" } }
+  },
+  "blockedEdit": { "message": "Blocat permanent · clic pentru modificare" },
+  "visitsUsageEdit": {
+    "message": "Astăzi $USED$ / $LIMIT$ accesări · clic pentru modificare",
+    "placeholders": { "used": { "content": "$1" }, "limit": { "content": "$2" } }
+  },
+  "timeUsageEdit": {
+    "message": "$USED$ / $LIMIT$ · clic pentru modificare",
+    "placeholders": { "used": { "content": "$1" }, "limit": { "content": "$2" } }
+  },
+  "dailyVisitLimit": { "message": "Limită zilnică de accesări" },
+  "visitsUnit": { "message": "accesări" },
+  "visitLimitHelp": { "message": "Se contorizează o accesare când deschizi site-ul într-o filă nouă." },
+  "dailyLimit": { "message": "Limită zilnică" },
+  "alwaysBlockedHelp": { "message": "Bombardamentul începe imediat ce deschizi site-ul." },
+  "emptySites": { "message": "Nu ai configurat încă niciun site." },
+  "changeLimit": { "message": "Modifică limita" },
+  "permissionDenied": {
+    "message": "Accesul la $SITE$ nu a fost permis.",
+    "placeholders": { "site": { "content": "$1" } }
+  },
+  "allowAccess": { "message": "Permite accesul" },
+  "allowAccessTitle": {
+    "message": "Permite monitorizarea limitei pe $SITE$",
+    "placeholders": { "site": { "content": "$1" } }
+  },
+  "permissionRequired": {
+    "message": "Este necesar accesul la site pentru a monitoriza limitele și a rula efectele de bombardament pe $SITE$.",
+    "placeholders": { "site": { "content": "$1" } }
+  },
+  "visitHud": {
+    "message": "Accesări azi $USED$/$LIMIT$",
+    "placeholders": { "used": { "content": "$1" }, "limit": { "content": "$2" } }
+  },
+  "timeHud": {
+    "message": "Bombardament în $MINUTES$:$SECONDS$",
+    "placeholders": { "minutes": { "content": "$1" }, "seconds": { "content": "$2" } }
+  },
+  "attackWarning": { "message": "TIMP EXPIRAT · RAID AERIAN ÎN FORMAȚIE" },
+  "missionComplete": {
+    "message": "MISIUNE ÎNCHEIATĂ · FILA SE ÎNCHIDE ÎN $SECONDS$",
+    "placeholders": { "seconds": { "content": "$1" } }
+  },
+  "languageLabel": { "message": "Limbă" },
+  "languageAuto": { "message": "Automat (limba browserului)" }
+}

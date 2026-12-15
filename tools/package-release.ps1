@@ -9,6 +9,7 @@ $archivePath = Join-Path $releaseDirectory ("focus-bomber-extension-store-v" + $
 
 $runtimeFiles = @(
   "manifest.json",
+  "localization.js",
   "background.js",
   "content.js",
   "content.css",
@@ -17,6 +18,7 @@ $runtimeFiles = @(
   "popup.css",
   "offscreen.html",
   "offscreen.js",
+  "_locales",
   "sound_effect"
 )
 

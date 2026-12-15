@@ -1,0 +1,71 @@
+{
+  "extensionName": { "message": "Focus Bomber" },
+  "extensionDescription": { "message": "Set daily time or visit limits for websites and clear the page with an air-raid animation when a limit is exceeded." },
+  "popupTagline": { "message": "Go over the limit and the page gets bombed." },
+  "popupWarning": { "message": "When a time or visit limit is exceeded, page elements disappear and the tab closes automatically. Unsaved input may be lost." },
+  "siteAddress": { "message": "Site address" },
+  "limitTypeLabel": { "message": "Limit type" },
+  "timeLimit": { "message": "Time limit" },
+  "visitLimit": { "message": "Visit limit" },
+  "alwaysBlocked": { "message": "Always blocked" },
+  "dailyTimeLimit": { "message": "Daily time limit" },
+  "minutesUnit": { "message": "min" },
+  "timeLimitHelp": { "message": "Only time spent in the active tab is counted." },
+  "saveRule": { "message": "Set bombing limit" },
+  "configuredSites": { "message": "Configured sites" },
+  "resetToday": { "message": "Reset today's records" },
+  "aircraftArt": { "message": "Aircraft art" },
+  "soundSources": { "message": "Sound sources" },
+  "editLimitTitle": { "message": "Change limit" },
+  "testAndClose": { "message": "Test & close" },
+  "testAndCloseTitle": { "message": "Run a test bombing on the current tab, then close it" },
+  "deleteRule": { "message": "Delete" },
+  "durationMinutesSeconds": {
+    "message": "$MINUTES$ min $SECONDS$ sec",
+    "placeholders": { "minutes": { "content": "$1" }, "seconds": { "content": "$2" } }
+  },
+  "blockedEdit": { "message": "Always blocked · click to change" },
+  "visitsUsageEdit": {
+    "message": "Today $USED$ / $LIMIT$ visits · click to change",
+    "placeholders": { "used": { "content": "$1" }, "limit": { "content": "$2" } }
+  },
+  "timeUsageEdit": {
+    "message": "$USED$ / $LIMIT$ · click to change",
+    "placeholders": { "used": { "content": "$1" }, "limit": { "content": "$2" } }
+  },
+  "dailyVisitLimit": { "message": "Daily visit limit" },
+  "visitsUnit": { "message": "visits" },
+  "visitLimitHelp": { "message": "A visit is counted when the site is opened in a new tab." },
+  "dailyLimit": { "message": "Daily limit" },
+  "alwaysBlockedHelp": { "message": "The bombing starts as soon as you open the site." },
+  "emptySites": { "message": "No sites have been configured yet." },
+  "changeLimit": { "message": "Change limit" },
+  "permissionDenied": {
+    "message": "Access to $SITE$ was not allowed.",
+    "placeholders": { "site": { "content": "$1" } }
+  },
+  "allowAccess": { "message": "Allow access" },
+  "allowAccessTitle": {
+    "message": "Allow limit monitoring on $SITE$",
+    "placeholders": { "site": { "content": "$1" } }
+  },
+  "permissionRequired": {
+    "message": "Site access is required to monitor limits and run bombing effects on $SITE$.",
+    "placeholders": { "site": { "content": "$1" } }
+  },
+  "visitHud": {
+    "message": "Visits today $USED$/$LIMIT$",
+    "placeholders": { "used": { "content": "$1" }, "limit": { "content": "$2" } }
+  },
+  "timeHud": {
+    "message": "Bombing in $MINUTES$:$SECONDS$",
+    "placeholders": { "minutes": { "content": "$1" }, "seconds": { "content": "$2" } }
+  },
+  "attackWarning": { "message": "TIME OVER · FORMATION AIR RAID" },
+  "missionComplete": {
+    "message": "MISSION COMPLETE · TAB CLOSING IN $SECONDS$",
+    "placeholders": { "seconds": { "content": "$1" } }
+  },
+  "languageLabel": { "message": "Language" },
+  "languageAuto": { "message": "Automatic (browser language)" }
+}

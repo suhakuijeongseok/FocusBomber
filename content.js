@@ -4,17 +4,21 @@
 
   const RULES_KEY = "focusBomberRules";
   const USAGE_KEY = "focusBomberUsage";
+  const VISITS_KEY = "focusBomberVisits";
   const BLOCKED_KEY = "focusBomberBlocked";
+  const LANGUAGE_KEY = "focusBomberLanguage";
   const today = () => {
     const d = new Date();
     return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
   };
   const hostnameMatches = (host, pattern) => host === pattern || host.endsWith(`.${pattern}`);
   const keyFor = (id) => `${today()}:${id}`;
+  let msg = (key, substitutions) => chrome.i18n.getMessage(key, substitutions) || key;
   const isActive = () => document.visibilityState === "visible" && document.hasFocus();
   const sendAudio = (action) => chrome.runtime.sendMessage({ type: "focus-bomber-audio", action }).catch(() => {});
   let rule = null;
   let usedSeconds = 0;
+  let usedVisits = 0;
   let tickCount = 0;
   let attacked = false;
   let attackQueued = false;
@@ -53,8 +57,19 @@
     document.documentElement.append(blocker);
   }
 
+  function ruleType(item) {
+    if (item.limitType) return item.limitType;
+    return item.limitSeconds === 0 ? "blocked" : "time";
+  }
+
+  async function refreshLocalization() {
+    const localized = await FocusBomberLocalization.create();
+    msg = localized.msg;
+    if (rule) showHud();
+  }
+
   async function initialize() {
-    const state = await chrome.storage.local.get({ [RULES_KEY]: [], [USAGE_KEY]: {}, [BLOCKED_KEY]: {} });
+    const state = await chrome.storage.local.get({ [RULES_KEY]: [], [USAGE_KEY]: {}, [VISITS_KEY]: {}, [BLOCKED_KEY]: {} });
     const host = location.hostname.replace(/^www\./, "");
     rule = state[RULES_KEY].find((item) => item.enabled && hostnameMatches(host, item.pattern)) || null;
     if (!rule) {
@@ -62,9 +77,26 @@
       hud = null;
       return;
     }
+    const type = ruleType(rule);
     usedSeconds = state[USAGE_KEY][keyFor(rule.id)] || 0;
+    usedVisits = state[VISITS_KEY][keyFor(rule.id)] || 0;
     showHud();
-    if (state[BLOCKED_KEY][keyFor(rule.id)] || usedSeconds >= rule.limitSeconds) queueAttack(1400);
+    if (state[BLOCKED_KEY][keyFor(rule.id)] || type === "blocked") {
+      queueAttack(1400);
+      return;
+    }
+    if (type === "visits") {
+      const response = await chrome.runtime.sendMessage({
+        type: "focus-bomber-register-visit",
+        ruleId: rule.id,
+        date: today()
+      }).catch(() => null);
+      usedVisits = response?.count ?? usedVisits;
+      showHud();
+      if (usedVisits > rule.limitVisits) queueAttack(1400);
+      return;
+    }
+    if (usedSeconds >= rule.limitSeconds) queueAttack(1400);
   }
 
   function showHud() {
@@ -74,8 +106,17 @@
       hud.innerHTML = '<span class="fb-dot"></span><span class="fb-time"></span>';
       document.documentElement.append(hud);
     }
+    const type = ruleType(rule);
+    if (type === "blocked") {
+      hud.querySelector(".fb-time").textContent = msg("alwaysBlocked");
+      return;
+    }
+    if (type === "visits") {
+      hud.querySelector(".fb-time").textContent = msg("visitHud", [String(usedVisits), String(rule.limitVisits)]);
+      return;
+    }
     const remaining = Math.max(0, rule.limitSeconds - usedSeconds);
-    hud.querySelector(".fb-time").textContent = `폭격까지 ${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`;
+    hud.querySelector(".fb-time").textContent = msg("timeHud", [String(Math.floor(remaining / 60)), String(remaining % 60).padStart(2, "0")]);
   }
 
   async function persistUsage() {
@@ -88,14 +129,16 @@
   async function markBlocked() {
     if (!rule) return;
     const state = await chrome.storage.local.get({ [USAGE_KEY]: {}, [BLOCKED_KEY]: {} });
-    usedSeconds = Math.max(usedSeconds, rule.limitSeconds);
-    state[USAGE_KEY][keyFor(rule.id)] = usedSeconds;
+    if (ruleType(rule) === "time") {
+      usedSeconds = Math.max(usedSeconds, rule.limitSeconds);
+      state[USAGE_KEY][keyFor(rule.id)] = usedSeconds;
+    }
     state[BLOCKED_KEY][keyFor(rule.id)] = true;
     await chrome.storage.local.set({ [USAGE_KEY]: state[USAGE_KEY], [BLOCKED_KEY]: state[BLOCKED_KEY] });
   }
 
   setInterval(() => {
-    if (!rule || attacked || !isActive()) return;
+    if (!rule || ruleType(rule) !== "time" || attacked || !isActive()) return;
     usedSeconds += 1;
     showHud();
     if (++tickCount % 5 === 0) persistUsage();
@@ -117,7 +160,9 @@
     initialize();
   });
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && (changes[RULES_KEY] || changes[USAGE_KEY])) initialize();
+    if (area !== "local") return;
+    if (changes[LANGUAGE_KEY]) refreshLocalization();
+    if (changes[RULES_KEY] || changes[USAGE_KEY] || changes[VISITS_KEY] || changes[BLOCKED_KEY]) initialize();
   });
   chrome.runtime.onMessage.addListener((message) => {
     const host = location.hostname.replace(/^www\./, "");
@@ -304,12 +349,12 @@
     curtain.className = "fb-curtain";
     const complete = document.createElement("div");
     complete.className = "fb-complete";
-    complete.textContent = "MISSION COMPLETE · TAB CLOSING IN 5";
+    complete.textContent = msg("missionComplete", "5");
     stage.append(flash, curtain, complete);
     let remaining = 5;
     const countdown = setInterval(() => {
       remaining -= 1;
-      if (remaining > 0) complete.textContent = `MISSION COMPLETE · TAB CLOSING IN ${remaining}`;
+      if (remaining > 0) complete.textContent = msg("missionComplete", String(remaining));
       else clearInterval(countdown);
     }, 1000);
     setTimeout(() => chrome.runtime.sendMessage({ type: "focus-bomber-close-tab" }), 5200);
@@ -327,7 +372,7 @@
     const stage = document.createElement("div");
     stage.id = "focus-bomber-stage";
     const planes = FORMATION.map((slot, index) => `<div class="fb-plane" data-plane="${index}" style="--fb-x:${slot.x};--fb-bottom:${slot.bottom};--fb-size:${slot.size}">${pixelFighter()}</div>`).join("");
-    stage.innerHTML = `<div id="focus-bomber-warning">TIME OVER · FORMATION AIR RAID</div><div id="focus-bomber-formation">${planes}</div>`;
+    stage.innerHTML = `<div id="focus-bomber-warning">${msg("attackWarning")}</div><div id="focus-bomber-formation">${planes}</div>`;
     document.documentElement.append(stage);
     const targets = collectTargets();
     targets.forEach(({ target, progress, planeIndex }, index) => {
@@ -337,5 +382,8 @@
     setTimeout(() => clearAndClose(stage), 9300);
   }
 
-  initialize();
+  FocusBomberLocalizationReady.then((localized) => {
+    msg = localized.msg;
+    initialize();
+  });
 })();

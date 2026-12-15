@@ -1,0 +1,71 @@
+{
+  "extensionName": { "message": "Focus Bomber" },
+  "extensionDescription": { "message": "사이트별 이용 시간이나 접속 횟수를 제한하고 초과하면 페이지를 폭격 애니메이션으로 정리합니다." },
+  "popupTagline": { "message": "정한 한도를 넘기면 페이지가 폭격됩니다." },
+  "popupWarning": { "message": "시간이나 접속 횟수 제한을 넘으면 페이지 요소가 사라지고 탭이 자동으로 닫힙니다. 저장하지 않은 입력 내용은 유실될 수 있습니다." },
+  "siteAddress": { "message": "사이트 주소" },
+  "limitTypeLabel": { "message": "제한 종류" },
+  "timeLimit": { "message": "시간 제한" },
+  "visitLimit": { "message": "횟수 제한" },
+  "alwaysBlocked": { "message": "항상 차단" },
+  "dailyTimeLimit": { "message": "하루 제한시간" },
+  "minutesUnit": { "message": "분" },
+  "timeLimitHelp": { "message": "활성 탭에서 사용한 시간만 계산합니다." },
+  "saveRule": { "message": "폭격 제한 설정" },
+  "configuredSites": { "message": "설정된 사이트" },
+  "resetToday": { "message": "오늘 기록 초기화" },
+  "aircraftArt": { "message": "항공기 아트" },
+  "soundSources": { "message": "효과음 출처" },
+  "editLimitTitle": { "message": "제한 변경" },
+  "testAndClose": { "message": "시험·닫기" },
+  "testAndCloseTitle": { "message": "현재 탭에서 시험 폭격 후 탭 닫기" },
+  "deleteRule": { "message": "삭제" },
+  "durationMinutesSeconds": {
+    "message": "$MINUTES$분 $SECONDS$초",
+    "placeholders": { "minutes": { "content": "$1" }, "seconds": { "content": "$2" } }
+  },
+  "blockedEdit": { "message": "항상 차단 · 클릭하여 변경" },
+  "visitsUsageEdit": {
+    "message": "오늘 $USED$회 / $LIMIT$회 · 클릭하여 변경",
+    "placeholders": { "used": { "content": "$1" }, "limit": { "content": "$2" } }
+  },
+  "timeUsageEdit": {
+    "message": "$USED$ / $LIMIT$ · 클릭하여 변경",
+    "placeholders": { "used": { "content": "$1" }, "limit": { "content": "$2" } }
+  },
+  "dailyVisitLimit": { "message": "하루 접속 횟수" },
+  "visitsUnit": { "message": "회" },
+  "visitLimitHelp": { "message": "새 탭에서 사이트에 들어올 때 1회로 계산합니다." },
+  "dailyLimit": { "message": "하루 제한" },
+  "alwaysBlockedHelp": { "message": "사이트에 접속하면 즉시 폭격합니다." },
+  "emptySites": { "message": "아직 설정한 사이트가 없습니다." },
+  "changeLimit": { "message": "제한 변경" },
+  "permissionDenied": {
+    "message": "$SITE$ 접근 권한이 허용되지 않았습니다.",
+    "placeholders": { "site": { "content": "$1" } }
+  },
+  "allowAccess": { "message": "접근 허용" },
+  "allowAccessTitle": {
+    "message": "$SITE$에서 제한 감시를 실행하도록 허용",
+    "placeholders": { "site": { "content": "$1" } }
+  },
+  "permissionRequired": {
+    "message": "$SITE$에서 제한 감시와 폭격 효과를 실행하려면 사이트 접근 권한이 필요합니다.",
+    "placeholders": { "site": { "content": "$1" } }
+  },
+  "visitHud": {
+    "message": "오늘 접속 $USED$/$LIMIT$회",
+    "placeholders": { "used": { "content": "$1" }, "limit": { "content": "$2" } }
+  },
+  "timeHud": {
+    "message": "폭격까지 $MINUTES$:$SECONDS$",
+    "placeholders": { "minutes": { "content": "$1" }, "seconds": { "content": "$2" } }
+  },
+  "attackWarning": { "message": "시간 초과 · 편대 공습" },
+  "missionComplete": {
+    "message": "임무 완료 · $SECONDS$초 후 탭 종료",
+    "placeholders": { "seconds": { "content": "$1" } }
+  },
+  "languageLabel": { "message": "언어" },
+  "languageAuto": { "message": "자동 (브라우저 언어)" }
+}

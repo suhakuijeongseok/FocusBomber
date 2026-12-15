@@ -1,8 +1,14 @@
 const OFFSCREEN_DOCUMENT = "offscreen.html";
 const RULES_KEY = "focusBomberRules";
+const VISITS_KEY = "focusBomberVisits";
 const CONTENT_SCRIPT_ID = "focus-bomber-authorized-sites";
+const VISIT_SESSION_PREFIX = "focusBomberVisitSession";
 let creatingOffscreen = null;
 let syncingContentScripts = Promise.resolve();
+let registeringVisit = Promise.resolve();
+
+const visitUsageKey = (date, ruleId) => `${date}:${ruleId}`;
+const visitSessionKey = (tabId, date, ruleId) => `${VISIT_SESSION_PREFIX}:${tabId}:${date}:${ruleId}`;
 
 function permissionOrigins(pattern) {
   const isLocalAddress = pattern === "localhost"
@@ -27,7 +33,7 @@ async function syncAuthorizedContentScripts() {
   await chrome.scripting.registerContentScripts([{
     id: CONTENT_SCRIPT_ID,
     matches: [...new Set(matches)],
-    js: ["content.js"],
+    js: ["localization.js", "content.js"],
     css: ["content.css"],
     runAt: "document_idle",
     persistAcrossSessions: true
@@ -72,6 +78,26 @@ async function sendAudio(action, tabId) {
   await chrome.runtime.sendMessage({ type: "focus-bomber-offscreen-audio", action, tabId });
 }
 
+async function registerVisit(tabId, date, ruleId) {
+  const sessionKey = visitSessionKey(tabId, date, ruleId);
+  const session = await chrome.storage.session.get(sessionKey);
+  const local = await chrome.storage.local.get({ [VISITS_KEY]: {} });
+  const usageKey = visitUsageKey(date, ruleId);
+  if (session[sessionKey]) return local[VISITS_KEY][usageKey] || 0;
+
+  const count = (local[VISITS_KEY][usageKey] || 0) + 1;
+  local[VISITS_KEY][usageKey] = count;
+  await chrome.storage.session.set({ [sessionKey]: true });
+  await chrome.storage.local.set({ [VISITS_KEY]: local[VISITS_KEY] });
+  return count;
+}
+
+function queueVisitRegistration(tabId, date, ruleId) {
+  const task = registeringVisit.then(() => registerVisit(tabId, date, ruleId));
+  registeringVisit = task.catch(() => {});
+  return task;
+}
+
 chrome.runtime.onMessage.addListener((message, sender) => {
   if (message?.type === "focus-bomber-sync-sites") {
     return queueContentScriptSync().then(() => ({ ok: true }));
@@ -79,6 +105,9 @@ chrome.runtime.onMessage.addListener((message, sender) => {
   if (message?.type === "focus-bomber-audio" && sender.tab?.id) {
     sendAudio(message.action, sender.tab.id).catch(() => {});
     return;
+  }
+  if (message?.type === "focus-bomber-register-visit" && sender.tab?.id && message.date && message.ruleId) {
+    return queueVisitRegistration(sender.tab.id, message.date, message.ruleId).then((count) => ({ count }));
   }
   if (message?.type === "focus-bomber-close-tab" && sender.tab?.id) {
     sendAudio("stop", sender.tab.id).catch(() => {});
@@ -88,6 +117,11 @@ chrome.runtime.onMessage.addListener((message, sender) => {
 
 chrome.tabs.onRemoved.addListener((tabId) => {
   sendAudio("stop", tabId).catch(() => {});
+  chrome.storage.session.get(null).then((state) => {
+    const prefix = `${VISIT_SESSION_PREFIX}:${tabId}:`;
+    const keys = Object.keys(state).filter((key) => key.startsWith(prefix));
+    if (keys.length) return chrome.storage.session.remove(keys);
+  }).catch(() => {});
 });
 
 chrome.runtime.onInstalled.addListener(() => queueContentScriptSync().catch(() => {}));
